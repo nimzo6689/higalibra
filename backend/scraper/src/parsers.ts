@@ -22,20 +22,21 @@ export function parseUserStatus(html: Buffer): UserStatus {
       const cells = $(row).children('td');
       const statusCells = $(borrowedRows[index * 2 + 1]).children('td');
       return {
-        status: parseEnum<BorrowedBookStatus>(
-          // 「再貸出」の場合は statusCells.eq(1) が空文字となるため、
-          // cells.eq(1) の「再貸出」を取得する必要がある
-          (cellText(statusCells.eq(1)) || cellText(cells.eq(1))).replace(
-            /\s+/g,
-            '',
-          ),
+        status: parseBorrowedStatus(
+          cells
+            .toArray()
+            .map((cell) => cellText($(cell)))
+            .concat(
+              statusCells
+                .toArray()
+                .map((cell) => cellText($(cell))),
+            ),
           [
             '更新回数に達しました。',
             '再貸出',
             'まだ更新できません',
             '予約待ちあり',
           ],
-          'status',
         ),
         title: cellText(cells.eq(2)),
         imageUrl: null,
@@ -236,6 +237,22 @@ function parsePublicationDate(value: string): Temporal.PlainDate | null {
     }
     throw error;
   }
+}
+
+function parseBorrowedStatus(
+  values: string[],
+  choices: readonly BorrowedBookStatus[],
+): BorrowedBookStatus {
+  for (const value of values) {
+    const normalized = value.replace(/\s+/g, '');
+    const choice = choices.find((candidate) => normalized === candidate);
+    if (choice !== undefined) {
+      return choice;
+    }
+  }
+  throw new Error(
+    `Invalid status: received ${JSON.stringify(values.find((value) => value.trim()) ?? '')}; expected one of ${choices.map((choice) => JSON.stringify(choice)).join(', ')}.`,
+  );
 }
 
 function parsePlainDate(

@@ -18,8 +18,8 @@ test('getUserStatus caches cover image URLs by book title', async () => {
       </tr>
       <tr><td></td><td>まだ更新できません</td></tr>
       <tr>
-        <td></td><td>再貸出</td><td>再貸出の本</td>
-        <td>一般</td><td>barcode-2</td><td></td><td>2026/10/02</td><td>2026/11/01</td>
+        <td></td><td></td><td>再貸出の本</td>
+        <td>一般</td><td>barcode-2</td><td>再貸出</td><td>2026/10/02</td><td>2026/11/01</td>
       </tr>
       <tr><td></td><td></td></tr>
     </table></div>
